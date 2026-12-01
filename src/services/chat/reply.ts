@@ -308,9 +308,14 @@ export const toRequestMessages = (
   question: UserMessage,
   prefix?: AssistantMessage,
   thinking = prefix?.thinking ?? false,
-  latestReminder?: string
+  latestReminder?: string,
+      summary?: { text: string; coversCount: number }
 ): MessageParam[] => {
   const messages: MessageParam[] = []
+      if (summary) {
+      messages.push(toUserParam({ content: `以下是之前对话的摘要，请据此继续：\n${summary.text}`, files: [] } as UserMessage))
+      messages.push(toAssistantParam({ blocks: [{ type: 'text', text: '好的，我已了解之前的内容，请继续。' }] } as AssistantMessage))
+    }
   let previousReminder: string | undefined
   const appendReminder = (reminder: string | undefined) => {
     // 仅在当前分支首次出现或内容变化时插入快照；缺少快照的消息保持原有内容。
@@ -319,7 +324,7 @@ export const toRequestMessages = (
       previousReminder = reminder
     }
   }
-  for (const [user, reply] of getContextRounds(history)) {
+  for (const [user, reply] of getContextRounds(summary ? history.slice(summary.coversCount) : history)) {
     // 历史提问没有文字、附件也都没有 serverId 时，提问为空，连同回答一起省略。
     if (!user.content && toFileBlocks(user.files).length === 0) {
       continue
