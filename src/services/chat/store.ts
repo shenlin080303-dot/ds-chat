@@ -1314,7 +1314,8 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
           prepared.question,
           prepared.prefix,
           initial.thinking ?? false,
-          latestReminder
+          latestReminder,
+            getSession(sessionId)?.summary
         )
         sentMessages = messages
         const events = streamMessage(
