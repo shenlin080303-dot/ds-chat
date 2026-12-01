@@ -34,6 +34,8 @@ import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import { getContextUsage } from '../../services/chat/context.js'
+import { getVisibleMessages } from '../../services/chat/branches.js'
+import { generateSummary } from '../../services/chat/compress.js'
 import { ContextCard, ContextMeter, ContextNotice } from './ContextMeter.js'
 import { ImageCropDialog } from './ImageCropDialog.js'
 import styles from './ChatInput.module.css'
@@ -64,6 +66,36 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
   // 上下文占用：以最近一轮服务端返回的用量为基准，加上草稿的估算
   const usage = useMemo(() => getContextUsage(session, text), [session, text])
   const [explain, setExplain] = useState(false)
+  const [busy, setBusy] = useState(false)
+const [preview, setPreview] = useState('')
+const [err, setErr] = useState('')
+
+const runCompress = async () => {
+  if (!session) return
+  setBusy(true)
+  setErr('')
+  try {
+    const history = getVisibleMessages(session) as any[]
+    const keepLast = 4
+    const coverCount = Math.max(0, history.length - keepLast)
+    const transcript = history
+      .slice(0, coverCount)
+      .map((m: any) => {
+        const text = m.role === 'user'
+          ? (m.content ?? '')
+          : (m.blocks ?? []).filter((b: any) => b.type === 'text').map((b: any) => b.text).join('')
+        return `${m.role === 'user' ? '我' : 'AI'}：${text}`
+      })
+      .join('\n')
+    const apiKey = useSettings.getState().apiKey ?? ''
+    const text = await generateSummary(apiKey, 'deepseek-flash', transcript)
+    setPreview(text)
+  } catch (e: any) {
+    setErr('压缩失败：' + (e?.message ?? String(e)))
+  } finally {
+    setBusy(false)
+  }
+}
   const fileInputRef = useRef<HTMLInputElement>(null)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const togglesRef = useRef<HTMLDivElement>(null)
@@ -345,6 +377,15 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
         </div>
       </div>
       {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null}
+      {explain ? (
+  <div>
+    <button type="button" onClick={runCompress} disabled={busy}>
+      {busy ? '压缩中…' : '压缩早期对话（预览）'}
+    </button>
+    {preview ? <textarea readOnly value={preview} rows={10} style={{ width: '100%' }} /> : null}
+    {err ? <div>{err}</div> : null}
+  </div>
+) : null}
       {cropping ? (
         <ImageCropDialog
           file={cropping.file}
