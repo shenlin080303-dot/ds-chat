@@ -377,7 +377,7 @@ const runCompress = async () => {
         </div>
       </div>
       {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null}
-      {explain ? (
+      {session ? (
   <div>
     <button type="button" onClick={runCompress} disabled={busy}>
       {busy ? '压缩中…' : '压缩早期对话（预览）'}
