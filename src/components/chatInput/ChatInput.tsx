@@ -376,16 +376,7 @@ const runCompress = async () => {
           )}
         </div>
       </div>
-      {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null}
-      {session ? (
-  <div>
-    <button type="button" onClick={runCompress} disabled={busy}>
-      {busy ? '压缩中…' : '压缩早期对话（预览）'}
-    </button>
-    {preview ? <textarea readOnly value={preview} rows={10} style={{ width: '100%' }} /> : null}
-    {err ? <div>{err}</div> : null}
-  </div>
-) : null}
+      {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null
       {cropping ? (
         <ImageCropDialog
           file={cropping.file}
