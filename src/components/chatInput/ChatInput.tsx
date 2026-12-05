@@ -376,7 +376,7 @@ const runCompress = async () => {
           )}
         </div>
       </div>
-      {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null
+      {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null｝
       {cropping ? (
         <ImageCropDialog
           file={cropping.file}
