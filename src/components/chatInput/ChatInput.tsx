@@ -375,17 +375,17 @@ const runCompress = async () => {
             </button>
           )}
         </div>
-      </div>
-      {explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null｝
-      {cropping ? (
-        <ImageCropDialog
-          file={cropping.file}
-          previewUrl={cropping.url}
-          onCancel={() => setCropping(null)}
-          onConfirm={confirmCrop}
-        />
-      ) : null}
-      {dragging ? <DragMask /> : null}
-    </div>
+      </div>   
+{explain ? <ContextCard usage={usage} onClose={() => setExplain(false)} /> : null}
+{cropping ? (
+  <ImageCropDialog
+    file={cropping.file}
+    previewUrl={cropping.url}
+    onCancel={() => setCropping(null)}
+    onConfirm={confirmCrop}
+  />
+) : null}
+{dragging ? <DragMask /> : null}
+</div>
   )
 }
